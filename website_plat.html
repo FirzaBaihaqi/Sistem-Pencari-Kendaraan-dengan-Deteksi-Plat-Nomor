@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robot Pencari Plat Nomor - RE-3D/03</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      --panel-bg: rgba(15, 23, 42, 0.65);
+      --border-glow: rgba(56, 189, 248, 0.15);
+      --border-color: rgba(255, 255, 255, 0.08);
+      
+      --color-primary: #38bdf8;
+      --color-primary-glow: rgba(56, 189, 248, 0.4);
+      --color-success: #4ade80;
+      --color-success-glow: rgba(74, 222, 128, 0.4);
+      --color-danger: #f87171;
+      --color-danger-glow: rgba(248, 113, 113, 0.4);
+      --color-warning: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background futuristic decoration grid */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(var(--border-glow) 1px, transparent 1px), 
+        radial-gradient(var(--border-glow) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      opacity: 0.25;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    /* Header Styling */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo-icon {
+      font-size: 32px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 0;
+      background: linear-gradient(135deg, #fff 30%, var(--color-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge.online {
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--color-success);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.2);
+    }
+
+    .badge.offline {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--color-danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.2);
+    }
+
+    /* Layout Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glassmorphism Card Panels */
+    .card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+      opacity: 0.7;
+    }
+
+    .card.control-card::before {
+      background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-success), transparent);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+
+    /* Robot Control Panel UI */
+    .robot-state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      text-align: center;
+    }
+
+    .status-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    .status-indicator {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .status-indicator.idle {
+      background: var(--text-muted);
+      box-shadow: 0 0 10px var(--text-muted);
+    }
+
+    .status-indicator.running {
+      background: var(--color-success);
+      box-shadow: 0 0 15px var(--color-success);
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    #robot-status-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .control-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Buttons Styling */
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 15px var(--color-success-glow);
+    }
+
+    .btn-start:hover:not(.disabled) {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6);
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 4px 15px var(--color-danger-glow);
+    }
+
+    .btn-stop:hover:not(.disabled) {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+      box-shadow: 0 6px 20px rgba(248, 113, 113, 0.6);
+    }
+
+    button.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+
+    /* Target Input Form */
+    .form-group {
+      margin-top: 15px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 15px;
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 15px var(--color-primary-glow);
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-save {
+      width: 100%;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      box-shadow: 0 4px 15px var(--color-primary-glow);
+    }
+
+    .btn-save:hover {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      margin-top: 10px;
+      font-weight: 500;
+      min-height: 20px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Results Dashboard Header */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .btn-clear {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: var(--color-danger);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-clear:hover {
+      background: var(--color-danger);
+      color: white;
+      box-shadow: 0 4px 15px var(--color-danger-glow);
+    }
+
+    /* Results list */
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    /* Custom Scrollbar for results */
+    .results-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .results-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+    }
+    .results-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    .results-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 50px 0;
+      font-size: 14px;
+    }
+
+    /* Result Item Card */
+    .result-item {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 15px;
+    }
+
+    .result-item:hover {
+      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.03);
+      transform: translateY(-2px);
+    }
+
+    .result-badge {
+      position: absolute;
+      top: -10px;
+      left: 15px;
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--color-success);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--color-success);
+      letter-spacing: 0.5px;
+    }
+
+    .result-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .result-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .result-value.plate {
+      font-family: 'Outfit', monospace;
+      color: var(--color-primary);
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .result-value.target-plate {
+      font-family: 'Outfit', monospace;
+      color: var(--color-warning);
+      font-size: 15px;
+    }
+
+    /* Progress bar for confidence */
+    .confidence-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .confidence-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+      border-radius: 4px;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.4); opacity: 0.8; }
+      100% { box-shadow: 0 0 20px rgba(74, 222, 128, 0.9); opacity: 1; }
+    }
+
+    /* Footer info */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-logo">
+        <span class="logo-icon">🤖</span>
+        <div>
+          <h1>ROBOT SCANNER PLAT NOMOR</h1>
+          <div class="subtitle">Kelompok RE-3D/03 · Sistem Monitoring Real-time</div>
+        </div>
+      </div>
+      <div class="connection-status">
+        <span class="badge" id="robot-connection-badge">OFFLINE</span>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- CONTROL CARD -->
+      <div class="card control-card">
+        <h2 class="card-title">🎮 Panel Kontrol Robot</h2>
+        
+        <div class="robot-state-box">
+          <div class="status-container">
+            <div id="robot-status-badge" class="status-indicator idle"></div>
+            <span id="robot-status-text">MENGHUBUNGKAN...</span>
+          </div>
+          
+          <div class="control-actions">
+            <button id="btn-start" class="btn-start" onclick="startRobot()">
+              ⚡ START
+            </button>
+            <button id="btn-stop" class="btn-stop" onclick="stopRobot()">
+              🛑 STOP
+            </button>
+          </div>
+        </div>
+
+        <h2 class="card-title" style="margin-top:30px;">🔍 Cari Plat Kendaraan</h2>
+        <div class="form-group">
+          <label for="plate">Masukkan Target Plat Nomor</label>
+          <div class="input-wrapper">
+            <input id="plate" type="text" placeholder="Contoh: H 1234 AB" />
+          </div>
+          <button class="btn-save" onclick="simpanPlat()">Simpan Target Plat</button>
+          <div id="status" class="status-msg"></div>
+          <div class="hint">
+            Keterangan: Format input otomatis diubah ke kapital dan spasi ganda dibersihkan secara otomatis.
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS CARD -->
+      <div class="card">
+        <div class="results-header">
+          <h2 class="card-title" style="margin-bottom:0;">📋 Hasil Pencarian <span id="loader" style="font-size:12px;color:var(--text-muted);font-weight:normal;"></span></h2>
+          <button class="btn-clear" onclick="clearResults()">🗑️ Bersihkan Database</button>
+        </div>
+        
+        <div id="results" class="results-list">
+          <div class="empty">Memuat data hasil deteksi...</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      RE-3D/03 &copy; 2026 · Raspberry Pi 4 Autonomous Plate Scanner
+    </footer>
+  </div>
+
+  <script>
+    // Dapatkan URL Server secara dinamis sesuai IP pemanggil
+    const SERVER = (window.location.protocol === 'file:') ? 'http://10.192.71.181:8000' : (window.location.protocol + '//' + window.location.hostname + (window.location.port ? ':' + window.location.port : ''));
+
+    // Menyimpan plat nomor target
+    function simpanPlat() {
+      const raw = document.getElementById('plate').value.trim();
+      const plate = raw.replace(/\s+/g, ' ').toUpperCase();
+      const statusEl = document.getElementById('status');
+      
+      if (!plate) {
+        statusEl.textContent = '❌ Target plat tidak boleh kosong.';
+        statusEl.style.color = 'var(--color-danger)';
+        return;
+      }
+
+      statusEl.textContent = 'Menyimpan target...';
+      statusEl.style.color = 'var(--text-muted)';
+
+      fetch(SERVER + '/save-plate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plate })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gagal menyimpan');
+        statusEl.innerHTML = `✅ Target plat <strong style="color:var(--color-primary)">"${plate}"</strong> berhasil disimpan.`;
+        statusEl.style.color = 'var(--color-success)';
+        loadResults();
+      })
+      .catch(err => {
+        statusEl.textContent = '❌ Gagal: ' + err.message;
+        statusEl.style.color = 'var(--color-danger)';
+      });
+    }
+
+    // Mengambil target plat saat ini dari server
+    function loadCurrentTarget() {
+      fetch(SERVER + '/get-target')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.plate) {
+            document.getElementById('plate').value = data.plate;
+          }
+        })
+        .catch(err => console.log('Gagal mengambil target aktif:', err));
+    }
+
+    // Mengaktifkan robot
+    function startRobot() {
+      const startBtn = document.getElementById('btn-start');
+      startBtn.classList.add('disabled');
+      
+      fetch(SERVER + '/start-robot', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'ok') {
+            updateRobotUI(true);
+          } else {
+            alert('Gagal mengaktifkan robot: ' + data.message);
+            updateRobotUI(false);
+          }
+        })
+        .catch(err => {
+          alert('Koneksi server gagal saat menyalakan robot: ' + err.message);
+          updateRobotUI(false);
+        });
+    }
+
+    // Menghentikan robot
+    function stopRobot() {
+      const stopBtn = document.getElementById('btn-stop');
+      stopBtn.classList.add('disabled');
+      
+      fetch(SERVER + '/stop-robot', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'ok') {
+            updateRobotUI(false);
+          } else {
+            alert('Gagal menghentikan robot: ' + data.message);
+            updateRobotUI(true);
+          }
+        })
+        .catch(err => {
+          alert('Koneksi server gagal saat menghentikan robot: ' + err.message);
+          updateRobotUI(true);
+        });
+    }
+
+    // Memeriksa status robot
+    function checkRobotStatus() {
+      fetch(SERVER + '/robot-status')
+        .then(res => res.json())
+        .then(data => {
+          updateRobotUI(data.started);
+        })
+        .catch(() => {
+          document.getElementById('robot-connection-badge').textContent = 'OFFLINE';
+          document.getElementById('robot-connection-badge').className = 'badge offline';
+          document.getElementById('robot-status-text').textContent = 'KONEKSI TERPUTUS';
+          document.getElementById('robot-status-badge').className = 'status-indicator idle';
+        });
+    }
+
+    // Update antarmuka panel kontrol
+    function updateRobotUI(started) {
+      const statusBadge = document.getElementById('robot-status-badge');
+      const statusText = document.getElementById('robot-status-text');
+      const startBtn = document.getElementById('btn-start');
+      const stopBtn = document.getElementById('btn-stop');
+      const connBadge = document.getElementById('robot-connection-badge');
+      
+      connBadge.textContent = 'ONLINE';
+      connBadge.className = 'badge online';
+
+      if (started) {
+        statusBadge.className = 'status-indicator running';
+        statusText.textContent = 'SEDANG BERJALAN (RUNNING)';
+        statusText.style.color = 'var(--color-success)';
+        
+        startBtn.disabled = true;
+        startBtn.classList.add('disabled');
+        stopBtn.disabled = false;
+        stopBtn.classList.remove('disabled');
+      } else {
+        statusBadge.className = 'status-indicator idle';
+        statusText.textContent = 'BERHENTI (IDLE)';
+        statusText.style.color = 'var(--text-muted)';
+        
+        startBtn.disabled = false;
+        startBtn.classList.remove('disabled');
+        stopBtn.disabled = true;
+        stopBtn.classList.add('disabled');
+      }
+    }
+
+    // Memuat hasil pencarian dari database
+    function loadResults() {
+      fetch(SERVER + '/results')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('loader').textContent = `(${data.length} item · diperbarui ${new Date().toLocaleTimeString('id-ID')})`;
+          const container = document.getElementById('results');
+
+          if (!data.length) {
+            container.innerHTML = '<div class="empty">Belum ada hasil pencarian dari robot.</div>';
+            return;
+          }
+
+          // Urutkan id DESC
+          data.sort((a, b) => b.id - a.id);
+
+          container.innerHTML = data.map(item => {
+            const confPct = Math.round(item.confidence * 100);
+            return `
+              <div class="result-item">
+                <div class="result-badge">MATCH</div>
+                <div class="result-col">
+                  <div class="result-label">Target Plat</div>
+                  <div class="result-value target-plate">${item.target_plate || '-'}</div>
+                </div>
+                <div class="result-col">
+                  <div class="result-label">Terbaca</div>
+                  <div class="result-value plate">${item.detected_plate || '-'}</div>
+                </div>
+                <div class="result-col">
+                  <div class="result-label">Lokasi</div>
+                  <div class="result-value" style="color:var(--color-primary)">${item.location || '-'} (Area ${item.checkpoint || '-'})</div>
+                </div>
+                <div class="result-col">
+                  <div class="result-label">Confidence</div>
+                  <div class="confidence-wrapper">
+                    <div class="confidence-bar">
+                      <div class="confidence-fill" style="width: ${confPct}%"></div>
+                    </div>
+                    <span style="font-size:12px;font-weight:700;">${confPct}%</span>
+                  </div>
+                </div>
+                <div class="result-col">
+                  <div class="result-label">Waktu</div>
+                  <div class="result-value" style="font-size:11px;font-weight:400;color:var(--text-muted);">${item.timestamp || '-'}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        })
+        .catch(() => {
+          document.getElementById('loader').textContent = '(gagal memuat)';
+        });
+    }
+
+    // Bersihkan hasil pencarian
+    function clearResults() {
+      if (!confirm('Hapus semua data hasil pencarian? Aksi ini tidak bisa dibatalkan.')) return;
+      fetch(SERVER + '/clear-results', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'ok') {
+            document.getElementById('results').innerHTML = '<div class="empty">Semua data berhasil dihapus.</div>';
+            document.getElementById('loader').textContent = '';
+          }
+        })
+        .catch(() => alert('Gagal menghapus data. Pastikan server berjalan.'));
+    }
+
+    // Inisialisasi awal
+    loadCurrentTarget();
+    loadResults();
+    checkRobotStatus();
+    
+    // Polling berkala
+    setInterval(loadResults, 3000);
+    setInterval(checkRobotStatus, 2000);
+  </script>
+</body>
+</html>
